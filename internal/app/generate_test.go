@@ -132,13 +132,13 @@ func TestGenerateAllPresetsWithResolvedGroups(t *testing.T) {
 				if group["name"] != highGroup && group["type"] != "select" && containsString(members, "🇯🇵 日本 2x") {
 					t.Fatal("high-rate node included in automatic backup")
 				}
-				if containsString([]string{lowGroup, standardGroup, highGroup}, group["name"].(string)) && !strings.Contains(preset.ID, "noauto") {
+				if containsString([]string{lowGroup, standardGroup, highGroup}, group["name"].(string)) {
 					if group["type"] != "url-test" || group["url"] != "https://www.gstatic.com/generate_204" || group["interval"] != 300 || group["tolerance"] != 50 {
 						t.Fatal("rate group does not use automatic selection")
 					}
 				}
-				if strings.Contains(preset.ID, "noauto") && group["type"] != "select" {
-					t.Fatal("NoAuto preset contains an automatic group")
+				if strings.Contains(preset.ID, "noauto") && group["type"] != "select" && !containsString([]string{lowGroup, standardGroup, highGroup}, group["name"].(string)) {
+					t.Fatal("NoAuto preset contains an automatic template group")
 				}
 				if group["name"] == "🇰🇷 韩国节点" || group["name"] == "🎥 奈飞节点" {
 					t.Fatal("empty template node groups were retained")

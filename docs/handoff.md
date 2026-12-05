@@ -4,8 +4,8 @@
 
 ## 倍率组自动测速
 
-- 按用户要求，低／标准／高倍率三组由 select 改为 url-test，沿用 300 秒间隔、50ms 容差与 `https://www.gstatic.com/generate_204` 测速 URL；自建组保持 url-test，NoAuto 模板仍全部使用 select，普通流量默认低倍率与 AI 固定出口逻辑不变。
-- 快照生成版本由 `rates-select-v1` 改为 `rates-url-test-v1`，旧订阅下次下载时从保存节点重建，不刷新来源。
+- 按用户要求，低／标准／高倍率三组由 select 改为 url-test，沿用 300 秒间隔、50ms 容差与 `https://www.gstatic.com/generate_204` 测速 URL；NoAuto 模板中的倍率组同样使用 url-test，自建组在 NoAuto 模板中保持 select。普通流量默认低倍率与 AI 固定出口逻辑不变。
+- 快照生成版本更新为 `rates-url-test-v2`，旧订阅下次下载时从保存节点重建，不刷新来源。
 - 验证：Go 全量测试、build、vet，Vite 构建与 `docker build -t clash-acl:local .` 通过；未做真实连通性检测。
 
 ## v1.2.9 Google API 全域 AI 出口
