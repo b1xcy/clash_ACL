@@ -71,8 +71,7 @@ jobs:
 
           - `/api/options` 不再保存或返回 `ai.node_id`、`ai.node_ids`、`ai.test_url`，改为保存于浏览器本地存储，避免暴露个人节点与测速地址；前端顶部显示 v1.2.92 版本号。
           - googleapis.com 全域及子域改走 AI 固定出口，覆盖 Antigravity、Gemini API 等 Google API；旧订阅下载自动重建。
-          - 自建组改为 url-test，沿用现有测速参数，NoAuto 模板保持手动选择；旧订阅下载自动应用。
-          - 低／标准／高倍率三组统一使用 select 手动选择，普通流量默认优先低倍率；旧订阅下载自动应用。
+          - 自建与低／标准／高倍率组均使用 url-test，沿用现有测速参数，NoAuto 模板保持手动选择；普通流量默认优先低倍率，旧订阅下载自动应用。
           - 按 Mihomo e4dd968 补齐七种协议及传输层官方字段，支持官方查询参数与嵌套 JSON，保留类型和数值精度。
           - 补齐 Reality MLKEM、XHTTP 全套 extra／复用／独立下载设置，以及 SS 插件、QUIC、AnyTLS 会话、mKCP／Mekya／HTTPUpgrade。
           - 保留旧链接默认字段与节点身份，未知字段、非法类型和冲突参数脱敏报错；spx 兼容接收，Mihomo 不实现 SpiderX。
