@@ -7,6 +7,8 @@
 - 按用户要求，低／标准／高倍率三组由 select 改为 url-test，沿用 300 秒间隔、50ms 容差与 `https://www.gstatic.com/generate_204` 测速 URL；NoAuto 模板中的倍率组同样使用 url-test，自建组在 NoAuto 模板中保持 select。普通流量默认低倍率与 AI 固定出口逻辑不变。
 - 快照生成版本更新为 `rates-url-test-v2`，旧订阅下次下载时从保存节点重建，不刷新来源。
 - 验证：Go 全量测试、build、vet，Vite 构建与 `docker build -t clash-acl:local .` 通过；未做真实连通性检测。
+- 已创建标注标签 `v1.2.93`（提交 `f471332b8f5b2c5aa3f55b550f2519e3cf1f0270`）并原子推送 main 与标签；Release Actions Run 15、Publish Docker image Run 22 均成功，[Release 1.2.93](https://github.com/b1xcy/clash_ACL/releases/tag/v1.2.93) 已发布，Linux amd64 包、源码 ZIP 与 SHA256SUMS 三个附件齐全。页面版本与 Release 说明同步为 v1.2.93。
+- GHCR `ghcr.io/b1xcy/clash_acl:v1.2.93` 可读取，镜像索引摘要 `sha256:ccd177d12c09977f54ef41bb6d0b5ae247ba4613a8af65b24baf0ce6f64fb213`。
 
 ## v1.2.9 Google API 全域 AI 出口
 
