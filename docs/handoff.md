@@ -1,6 +1,13 @@
 # 开发交接
 
-最后更新：2026-12-05。
+最后更新：2026-12-19。
+
+## Gemini / DeepMind GEOSITE 规则
+
+- 按用户要求，将随镜像发布的 `internal/assets/rules/AI/NetCoffee.list` 中的 `DOMAIN-SUFFIX,googleapis.com` 替换为 `GEOSITE,google-gemini` 与 `GEOSITE,google-deepmind`，保留 Antigravity 专用规则及 ACL4SSR `AI.list`。
+- 绑定 AI 出口时，这两条 GEOSITE 规则仍位于用户自定义规则和通用 Google 规则之前；`/api/rules/ai` 与前端内置清单自动同步。`GEOSITE` 规则依赖客户端具备 `geosite.dat` 数据库；3x-ui／WARP 服务端规则需另行配置为 `geosite:google-gemini`、`geosite:google-deepmind`。
+- 快照生成版本更新为 `ai-gemini-geosite-v1`（替代 `ai-googleapis-v1`），旧订阅地址下次下载时使用保存节点自动重建，不刷新来源。
+- 验证：`go test ./...`、`go build ./...`、`go vet ./...` 与 `docker build -t clash-acl:local .` 均通过（镜像内 `go test ./...` 亦通过）；未配置 Mihomo 内核执行配置校验，未做真实连通性检测。
 
 ## 倍率组自动测速
 

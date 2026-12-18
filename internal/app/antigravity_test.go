@@ -12,7 +12,7 @@ import (
 	"go.yaml.in/yaml/v3"
 )
 
-func TestGoogleAPIsUseAIExitBeforeCustomBroadRule(t *testing.T) {
+func TestGeminiGeositeAndAntigravityUseAIExitBeforeCustomBroadRule(t *testing.T) {
 	config := generationFixture()
 	request := GenerationRequest{
 		AI:    &AIPolicy{NodeID: "unknown"},
@@ -43,10 +43,6 @@ func TestGoogleAPIsUseAIExitBeforeCustomBroadRule(t *testing.T) {
 		}
 		return "", -1
 	}
-	googleTarget, _ := firstMatch("googleapis.com")
-	if googleTarget != aiGroup {
-		t.Fatalf("googleapis.com matched %q; want %s", googleTarget, aiGroup)
-	}
 	customBroad := -1
 	for index, rule := range document.Rules {
 		if rule == "DOMAIN-SUFFIX,googleapis.com,DIRECT" {
@@ -57,8 +53,30 @@ func TestGoogleAPIsUseAIExitBeforeCustomBroadRule(t *testing.T) {
 	if customBroad < 0 {
 		t.Fatal("custom broad Google rule was not preserved")
 	}
+	for _, rule := range []string{
+		"GEOSITE,google-gemini," + aiGroup,
+		"GEOSITE,google-deepmind," + aiGroup,
+	} {
+		found := -1
+		for index, candidate := range document.Rules {
+			if candidate == rule {
+				found = index
+				break
+			}
+		}
+		if found < 0 || found > customBroad {
+			t.Fatalf("%s found at %d; want before custom broad rule at %d", rule, found, customBroad)
+		}
+	}
+	for _, candidate := range document.Rules {
+		if candidate == "DOMAIN-SUFFIX,googleapis.com,"+aiGroup {
+			t.Fatal("broad googleapis.com rule should no longer be routed to AI exit")
+		}
+	}
+	if googleTarget, _ := firstMatch("googleapis.com"); googleTarget != "DIRECT" {
+		t.Fatalf("googleapis.com matched %q; want DIRECT", googleTarget)
+	}
 	for _, host := range []string{
-		"googleapis.com",
 		"antigravity.google",
 		"antigravity.google.com",
 		"antigravity.googleapis.com",
@@ -79,7 +97,7 @@ func TestGoogleAPIsUseAIExitBeforeCustomBroadRule(t *testing.T) {
 	}
 }
 
-func TestAIRulesEndpointListsGoogleAPIs(t *testing.T) {
+func TestAIRulesEndpointListsGeminiGeositeAndAntigravity(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "config.json")
 	if err := writeConfig(path, defaultConfig()); err != nil {
 		t.Fatal(err)
@@ -99,12 +117,16 @@ func TestAIRulesEndpointListsGoogleAPIs(t *testing.T) {
 	for _, rule := range []string{
 		"DOMAIN-SUFFIX,antigravity.google",
 		"DOMAIN,antigravity.googleapis.com",
-		"DOMAIN-SUFFIX,googleapis.com",
 		"DOMAIN,cloudcode-pa.googleapis.com",
 		"DOMAIN,daily-cloudcode-pa.sandbox.googleapis.com",
+		"GEOSITE,google-gemini",
+		"GEOSITE,google-deepmind",
 	} {
 		if !strings.Contains(joined, rule) {
 			t.Fatalf("AI rules endpoint omitted %s", rule)
 		}
+	}
+	if strings.Contains(joined, "DOMAIN-SUFFIX,googleapis.com") {
+		t.Fatal("AI rules endpoint still contains DOMAIN-SUFFIX,googleapis.com")
 	}
 }
