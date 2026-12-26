@@ -53,7 +53,7 @@ AI 链路为前置节点 → 所选出口 → AI。前置选择默认使用 `⚡
 
 前置测速 URL 留空时使用首个已选 VPS 的 `https://服务器/`，使用标准 HTTPS 端口，不套用代理协议端口；IPv6 自动加方括号。可手动填写真实 HTTP(S) 健康检查地址，首个 VPS 需提供相应网页服务。测速只在客户端进行；首个出口是生成时的固定测速基准，客户端切换最终出口不会自动改变该 URL。缺少出口／入口或存在循环时拒绝生成。TUIC/Hysteria2 需要支持 UDP 转发的前置节点，Claude IP-ASN 依赖客户端 ASN 数据库。服务器不做节点连通性、测速或出口 IP 检测。
 
-按当前要求，AI 补充规则使用 `GEOSITE,google-gemini` 与 `GEOSITE,google-deepmind`（替代先前的 `DOMAIN-SUFFIX,googleapis.com` 全域规则），绑定 AI 出口后优先于通用 Google 规则；客户端需要具备 `geosite.dat` 数据库。Antigravity 客户端域名（`antigravity.google`／`antigravity.google.com`、`antigravity.googleapis.com`、`antigravity-pa.googleapis.com`、`cloudaicompanion.googleapis.com`、`antigravity-unleash.goog`）、Antigravity／`language_server`／`agy` 进程名规则（`PROCESS-NAME` 与 `PROCESS-NAME-REGEX`）与 ACL4SSR `AI.list` 继续保留与内置。需要 WARP 时，在 3x-ui 给该 AI 出口节点配置 WARP 出站，并让 `geosite:google-gemini`、`geosite:google-deepmind` 走该出站；本项目只生成客户端配置，不修改 3x-ui。
+按当前要求，AI 补充规则使用 `GEOSITE,google-gemini` 与 `GEOSITE,google-deepmind`（替代先前的 `DOMAIN-SUFFIX,googleapis.com` 全域规则），绑定 AI 出口后优先于通用 Google 规则；客户端需要具备 `geosite.dat` 数据库。Antigravity 客户端域名（`antigravity.google`／`antigravity.google.com`、`antigravity.googleapis.com`、`antigravity-pa.googleapis.com`、`cloudaicompanion.googleapis.com`、`antigravity-unleash.goog`）、Antigravity／`language_server`／`agy` 及 Android 包名 `com.google.android.apps.antigravity` 进程规则（`PROCESS-NAME` 与 `PROCESS-NAME-REGEX`）与 ACL4SSR `AI.list` 继续保留与内置。需要 WARP 时，在 3x-ui 给该 AI 出口节点配置 WARP 出站，并让 `geosite:google-gemini`、`geosite:google-deepmind` 走该出站；本项目只生成客户端配置，不修改 3x-ui。
 
 AI 补充参考 [Net.Coffee GPT](https://ip.net.coffee/gpt/site.html) 与 [Claude](https://ip.net.coffee/claude/site.html)，补域名、CDN、认证、语音、遥测及 Claude IP/ASN，随镜像发布；ACL 上游更新不会覆盖。可选 NTP 扩展未默认启用。none 方案保留已启用的 AI／电报服务分流。
 

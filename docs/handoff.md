@@ -4,9 +4,9 @@
 
 ## Antigravity 与 language_server 进程名 AI 分流规则
 
-- 按用户要求，在随镜像发布的 `internal/assets/rules/AI/NetCoffee.list` 中补充进程名规则：`PROCESS-NAME,Antigravity.exe`、`PROCESS-NAME,Antigravity`、`PROCESS-NAME,language_server.exe`、`PROCESS-NAME,language_server`、`PROCESS-NAME-REGEX,(?i)^antigravity`、`PROCESS-NAME-REGEX,(?i)^language[_-]server` 与 `PROCESS-NAME-REGEX,(?i)^agy(-desktop-(helper|rtc))?(\.exe)?$`，覆盖 Windows / macOS / Linux 下的 Antigravity 主程序、辅助进程及各平台 `language_server` 进程（同时避免误匹配 `typescript-language-server` 等非目标语言服务器）。
+- 按用户要求，在随镜像发布的 `internal/assets/rules/AI/NetCoffee.list` 中补充进程名规则：`PROCESS-NAME,Antigravity.exe`、`PROCESS-NAME,Antigravity`、`PROCESS-NAME,language_server.exe`、`PROCESS-NAME,language_server`、`PROCESS-NAME,com.google.android.apps.antigravity`、`PROCESS-NAME-REGEX,(?i)^antigravity`、`PROCESS-NAME-REGEX,(?i)^language[_-]server` 与 `PROCESS-NAME-REGEX,(?i)^agy(-desktop-(helper|rtc))?(\.exe)?$`，覆盖 Windows / macOS / Linux / Android 下的 Antigravity 主程序、辅助进程、Android 客户端包名及各平台 `language_server` 进程（同时避免误匹配 `typescript-language-server` 等非目标语言服务器）。
 - 绑定 AI 出口时，上述进程规则位于用户自定义规则和通用规则之前，统一指向 `🤖 AI 固定出口`；未绑定 AI 出口且非 `none` 方案时跟随模板 AI 组（如 `💬 Ai平台`）或主选择组；`/api/rules/ai` 与前端内置清单自动同步。
-- 快照生成版本更新为 `...-ai-gemini-geosite-v1-ai-process-v1`，旧订阅地址下次下载时使用保存节点自动重建，不刷新来源。
+- 快照生成版本更新为 `...-ai-gemini-geosite-v1-ai-process-v2`，旧订阅地址下次下载时使用保存节点自动重建，不刷新来源。
 - 验证：`go test ./...`、`go vet ./...`、`go build ./...` 与启用本机 Mihomo Meta `alpha-89c812b`（含 `Country.mmdb` / `ASN.mmdb`）的 `TestGeneratedConfigurationsWithMihomo`（全部 17 个模板）均通过；未做真实连通性检测。
 
 ## Gemini / DeepMind GEOSITE 规则

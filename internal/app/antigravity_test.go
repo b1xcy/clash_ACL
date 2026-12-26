@@ -61,6 +61,7 @@ func TestGeminiGeositeAndAntigravityUseAIExitBeforeCustomBroadRule(t *testing.T)
 		"PROCESS-NAME,Antigravity," + aiGroup,
 		"PROCESS-NAME,language_server.exe," + aiGroup,
 		"PROCESS-NAME,language_server," + aiGroup,
+		"PROCESS-NAME,com.google.android.apps.antigravity," + aiGroup,
 		"PROCESS-NAME-REGEX,(?i)^antigravity," + aiGroup,
 		"PROCESS-NAME-REGEX,(?i)^language[_-]server," + aiGroup,
 		`PROCESS-NAME-REGEX,(?i)^agy(-desktop-(helper|rtc))?(\.exe)?$,` + aiGroup,
@@ -123,6 +124,7 @@ func TestAntigravityProcessRulesRouteToPresetAIGroupWithoutFixedExit(t *testing.
 	for _, rule := range []string{
 		"PROCESS-NAME,Antigravity.exe,💬 Ai平台",
 		"PROCESS-NAME,language_server.exe,💬 Ai平台",
+		"PROCESS-NAME,com.google.android.apps.antigravity,💬 Ai平台",
 		"PROCESS-NAME-REGEX,(?i)^antigravity,💬 Ai平台",
 		"PROCESS-NAME-REGEX,(?i)^language[_-]server,💬 Ai平台",
 		`PROCESS-NAME-REGEX,(?i)^agy(-desktop-(helper|rtc))?(\.exe)?$,💬 Ai平台`,
@@ -206,6 +208,7 @@ func TestAIRulesEndpointListsGeminiGeositeAndAntigravity(t *testing.T) {
 		"PROCESS-NAME,Antigravity",
 		"PROCESS-NAME,language_server.exe",
 		"PROCESS-NAME,language_server",
+		"PROCESS-NAME,com.google.android.apps.antigravity",
 		"PROCESS-NAME-REGEX,(?i)^antigravity",
 		"PROCESS-NAME-REGEX,(?i)^language[_-]server",
 		`PROCESS-NAME-REGEX,(?i)^agy(-desktop-(helper|rtc))?(\.exe)?$`,

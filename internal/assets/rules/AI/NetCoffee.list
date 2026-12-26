@@ -55,6 +55,7 @@ PROCESS-NAME,Antigravity.exe
 PROCESS-NAME,Antigravity
 PROCESS-NAME,language_server.exe
 PROCESS-NAME,language_server
+PROCESS-NAME,com.google.android.apps.antigravity
 PROCESS-NAME-REGEX,(?i)^antigravity
 PROCESS-NAME-REGEX,(?i)^language[_-]server
 PROCESS-NAME-REGEX,(?i)^agy(-desktop-(helper|rtc))?(\.exe)?$
