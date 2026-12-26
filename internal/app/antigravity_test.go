@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -56,6 +57,13 @@ func TestGeminiGeositeAndAntigravityUseAIExitBeforeCustomBroadRule(t *testing.T)
 	for _, rule := range []string{
 		"GEOSITE,google-gemini," + aiGroup,
 		"GEOSITE,google-deepmind," + aiGroup,
+		"PROCESS-NAME,Antigravity.exe," + aiGroup,
+		"PROCESS-NAME,Antigravity," + aiGroup,
+		"PROCESS-NAME,language_server.exe," + aiGroup,
+		"PROCESS-NAME,language_server," + aiGroup,
+		"PROCESS-NAME-REGEX,(?i)^antigravity," + aiGroup,
+		"PROCESS-NAME-REGEX,(?i)^language[_-]server," + aiGroup,
+		`PROCESS-NAME-REGEX,(?i)^agy(-desktop-(helper|rtc))?(\.exe)?$,` + aiGroup,
 	} {
 		found := -1
 		for index, candidate := range document.Rules {
@@ -97,6 +105,81 @@ func TestGeminiGeositeAndAntigravityUseAIExitBeforeCustomBroadRule(t *testing.T)
 	}
 }
 
+func TestAntigravityProcessRulesRouteToPresetAIGroupWithoutFixedExit(t *testing.T) {
+	config := generationFixture()
+	output, _, err := generateConfig(context.Background(), newSourceManager(t.TempDir()), config, GenerationRequest{
+		Rules: RuleRequest{Preset: "acl4ssr-full", SkipUnsupported: true},
+	}, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var document struct {
+		Rules []string `yaml:"rules"`
+	}
+	if err := yaml.Unmarshal(output, &document); err != nil {
+		t.Fatal(err)
+	}
+	joined := strings.Join(document.Rules, "\n")
+	for _, rule := range []string{
+		"PROCESS-NAME,Antigravity.exe,💬 Ai平台",
+		"PROCESS-NAME,language_server.exe,💬 Ai平台",
+		"PROCESS-NAME-REGEX,(?i)^antigravity,💬 Ai平台",
+		"PROCESS-NAME-REGEX,(?i)^language[_-]server,💬 Ai平台",
+		`PROCESS-NAME-REGEX,(?i)^agy(-desktop-(helper|rtc))?(\.exe)?$,💬 Ai平台`,
+	} {
+		if !strings.Contains(joined, rule) {
+			t.Fatalf("preset output omitted process rule %s", rule)
+		}
+	}
+}
+
+func TestAIProcessRegexScope(t *testing.T) {
+	patterns := []*regexp.Regexp{
+		regexp.MustCompile(`(?i)^antigravity`),
+		regexp.MustCompile(`(?i)^language[_-]server`),
+		regexp.MustCompile(`(?i)^agy(-desktop-(helper|rtc))?(\.exe)?$`),
+	}
+	matchesAny := func(name string) bool {
+		for _, pattern := range patterns {
+			if pattern.MatchString(name) {
+				return true
+			}
+		}
+		return false
+	}
+	for _, want := range []string{
+		"Antigravity.exe",
+		"Antigravity",
+		"Antigravity Helper",
+		"Antigravity Helper (Renderer)",
+		"language_server.exe",
+		"language_server",
+		"language_server_windows_x64.exe",
+		"language_server_macos_arm",
+		"language_server_linux_x64",
+		"language-server",
+		"agy",
+		"agy.exe",
+		"agy-desktop-helper.exe",
+		"agy-desktop-rtc.exe",
+	} {
+		if !matchesAny(want) {
+			t.Fatalf("expected process %q to match AI process rules", want)
+		}
+	}
+	for _, avoid := range []string{
+		"typescript-language-server",
+		"yaml-language-server",
+		"gopls",
+		"chrome.exe",
+		"agyn",
+	} {
+		if matchesAny(avoid) {
+			t.Fatalf("unexpectedly matched non-target process %q", avoid)
+		}
+	}
+}
+
 func TestAIRulesEndpointListsGeminiGeositeAndAntigravity(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "config.json")
 	if err := writeConfig(path, defaultConfig()); err != nil {
@@ -119,6 +202,13 @@ func TestAIRulesEndpointListsGeminiGeositeAndAntigravity(t *testing.T) {
 		"DOMAIN,antigravity.googleapis.com",
 		"DOMAIN,cloudcode-pa.googleapis.com",
 		"DOMAIN,daily-cloudcode-pa.sandbox.googleapis.com",
+		"PROCESS-NAME,Antigravity.exe",
+		"PROCESS-NAME,Antigravity",
+		"PROCESS-NAME,language_server.exe",
+		"PROCESS-NAME,language_server",
+		"PROCESS-NAME-REGEX,(?i)^antigravity",
+		"PROCESS-NAME-REGEX,(?i)^language[_-]server",
+		`PROCESS-NAME-REGEX,(?i)^agy(-desktop-(helper|rtc))?(\.exe)?$`,
 		"GEOSITE,google-gemini",
 		"GEOSITE,google-deepmind",
 	} {

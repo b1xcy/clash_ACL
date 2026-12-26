@@ -50,6 +50,14 @@ DOMAIN,cloudcode-pa.googleapis.com
 DOMAIN,daily-cloudcode-pa.googleapis.com
 DOMAIN,daily-cloudcode-pa.sandbox.googleapis.com
 DOMAIN-SUFFIX,antigravity-unleash.goog
+# Antigravity and language server process rules
+PROCESS-NAME,Antigravity.exe
+PROCESS-NAME,Antigravity
+PROCESS-NAME,language_server.exe
+PROCESS-NAME,language_server
+PROCESS-NAME-REGEX,(?i)^antigravity
+PROCESS-NAME-REGEX,(?i)^language[_-]server
+PROCESS-NAME-REGEX,(?i)^agy(-desktop-(helper|rtc))?(\.exe)?$
 # Gemini and DeepMind geosite rules
 GEOSITE,google-gemini
 GEOSITE,google-deepmind
