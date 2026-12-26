@@ -2,6 +2,11 @@
 
 最后更新：2026-12-26。
 
+## 直接链接默认开启 UDP
+
+- 按用户确认方案，在配置生成阶段（`renderConfig`）对来自直接协议链接（`direct-links`）的 `vless`/`vmess`/`trojan`/`ss` 节点，若未显式设置 `udp` 字段，默认补全 `udp: true`；显式 `udp=false` 与机场 YAML 订阅保持原样；在生成阶段补全以保留原有节点 ID 与 AI／自建绑定。
+- 快照生成版本更新为 `...-ai-process-v2-direct-udp-v1`，旧订阅地址下次下载时自动重建补全 `udp: true`，不刷新来源。
+
 ## Antigravity 与 language_server 进程名 AI 分流规则
 
 - 按用户要求，在随镜像发布的 `internal/assets/rules/AI/NetCoffee.list` 中补充进程名规则：`PROCESS-NAME,Antigravity.exe`、`PROCESS-NAME,Antigravity`、`PROCESS-NAME,language_server.exe`、`PROCESS-NAME,language_server`、`PROCESS-NAME,com.google.android.apps.antigravity`、`PROCESS-NAME-REGEX,(?i)^antigravity`、`PROCESS-NAME-REGEX,(?i)^language[_-]server` 与 `PROCESS-NAME-REGEX,(?i)^agy(-desktop-(helper|rtc))?(\.exe)?$`，覆盖 Windows / macOS / Linux / Android 下的 Antigravity 主程序、辅助进程、Android 客户端包名及各平台 `language_server` 进程（同时避免误匹配 `typescript-language-server` 等非目标语言服务器）。

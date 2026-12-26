@@ -53,7 +53,17 @@ func TestMixedProtocolImportsCanEachBeSelectedAsAIExit(t *testing.T) {
 							actual[key] = value
 						}
 					}
-					expected, _ := json.Marshal(line.Proxy)
+					expectedMap := map[string]any{}
+					for key, value := range line.Proxy {
+						expectedMap[key] = value
+					}
+					switch line.Type {
+					case "vless", "vmess", "trojan", "ss":
+						if _, exists := expectedMap["udp"]; !exists {
+							expectedMap["udp"] = true
+						}
+					}
+					expected, _ := json.Marshal(expectedMap)
 					got, _ := json.Marshal(actual)
 					if string(got) != string(expected) {
 						t.Fatal("AI selection changed protocol parameters", line.Type)

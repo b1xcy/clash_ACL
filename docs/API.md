@@ -90,7 +90,7 @@ PUT 是整体替换操作，更新前应先读取完整配置。非法 JSON、�
 
 ## 生成约束
 
-- 协议链接覆盖 SS/TUIC/VLESS/VMess/Trojan/Hysteria2（hy2）/AnyTLS；保留认证、TLS、Reality、传输和扩展字段，节点 ID 不依赖名称。
+- 协议链接覆盖 SS/TUIC/VLESS/VMess/Trojan/Hysteria2（hy2）/AnyTLS；保留认证、TLS、Reality、传输和扩展字段，节点 ID 不依赖名称。直接链接导入的 `vless`/`vmess`/`trojan`/`ss` 若未显式指定 `udp`，生成时默认写入 `udp: true`（显式 `udp=false` 与机场 YAML 订阅保持原样）。
 - policy.self_hosted_ids 只接受当前直接链接稳定 ID，倍率固定 0、rate_group=self，优先于名称与倍率覆盖；未知 ID 拒绝。
 - 自建标记随生成快照保存，页面重载清空链接和标记。未知倍率进入标准组，普通优先低倍率；高倍率不进入自动备用。
 - groups_json 保持原始文本，经 Go 精确解码，保留大整数与长小数。代理组可使用 node_ids、proxies、filter、source_ids、rate_groups（self/low/standard/high）。

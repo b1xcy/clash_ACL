@@ -11,6 +11,7 @@ import (
 	"reflect"
 	"strings"
 	"testing"
+	"time"
 
 	"go.yaml.in/yaml/v3"
 )
@@ -155,5 +156,110 @@ func TestVMessJSONRejectsInvalidOrUnmappedFields(t *testing.T) {
 		if err == nil || strings.Contains(err.Error(), "private-secret") {
 			t.Fatal("invalid VMess input accepted or exposed")
 		}
+	}
+}
+
+func TestDirectLinksDefaultUDPPreserveExplicitAndSubscriptions(t *testing.T) {
+	vlessLink := "vless://11111111-1111-4111-8111-111111111111@192.0.2.10:443?security=reality&sni=tls.example.invalid&fp=chrome&pbk=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA&sid=abcd&flow=xtls-rprx-vision&type=tcp#VLESS-Auto-UDP"
+	vmessLink := "vmess://11111111-1111-4111-8111-111111111111@192.0.2.11:443?security=tls&sni=tls.example.invalid#VMess-Auto-UDP"
+	trojanLink := "trojan://synthetic-password@192.0.2.12:443?sni=tls.example.invalid#Trojan-Auto-UDP"
+	ssLink := "ss://" + base64.RawURLEncoding.EncodeToString([]byte("aes-128-gcm:synthetic-password")) + "@192.0.2.13:8388#SS-Auto-UDP"
+	explicitOffLink := "vless://22222222-2222-4222-8222-222222222222@192.0.2.14:443?security=tls&sni=tls.example.invalid&udp=false#VLESS-UDP-Off"
+
+	vlessID := parseURILines(vlessLink)[0].NodeID
+	manager := newSourceManager(t.TempDir())
+	subURL := "https://example.invalid/sub.yaml"
+	sources, err := generationSources(GenerationRequest{URLs: []string{subURL}})
+	if err != nil || len(sources) != 1 {
+		t.Fatal(err)
+	}
+	sub := sources[0]
+	if err := manager.writeCache(sub, SourceCache{
+		Proxies: []map[string]any{{
+			"name":       "Sub-VLESS-No-UDP",
+			"type":       "vless",
+			"server":     "192.0.2.20",
+			"port":       443,
+			"uuid":       "33333333-3333-4333-8333-333333333333",
+			"tls":        true,
+			"servername": "tls.example.invalid",
+		}},
+		LastSuccess: &[]time.Time{time.Now().UTC()}[0],
+	}); err != nil {
+		t.Fatal(err)
+	}
+
+	links := strings.Join([]string{vlessLink, vmessLink, trojanLink, ssLink, explicitOffLink}, "\n")
+	request := GenerationRequest{
+		URLs:        []string{sub.URL},
+		DirectLinks: links,
+		AI:          &AIPolicy{NodeID: vlessID},
+		Rules:       RuleRequest{Preset: "none"},
+	}
+	output, preview, err := generateConfig(context.Background(), manager, defaultConfig(), request, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	proxies, err := parseSubscription(output)
+	if err != nil {
+		t.Fatal(err)
+	}
+	byName := map[string]map[string]any{}
+	for _, proxy := range proxies {
+		name, _ := proxy["name"].(string)
+		byName[name] = proxy
+	}
+	for _, name := range []string{"VLESS-Auto-UDP", "VMess-Auto-UDP", "Trojan-Auto-UDP", "SS-Auto-UDP"} {
+		if byName[name]["udp"] != true {
+			t.Fatalf("%s udp = %v; want true", name, byName[name]["udp"])
+		}
+	}
+	if byName["VLESS-UDP-Off"]["udp"] != false {
+		t.Fatalf("explicit udp=false was overwritten: %v", byName["VLESS-UDP-Off"]["udp"])
+	}
+	if _, exists := byName["Sub-VLESS-No-UDP"]["udp"]; exists {
+		t.Fatalf("subscription YAML node unexpectedly gained udp=%v", byName["Sub-VLESS-No-UDP"]["udp"])
+	}
+	if len(preview.Nodes) != 6 || preview.Nodes[1].ID != vlessID {
+		t.Fatal("direct-link node identity changed after defaulting UDP")
+	}
+	validateImportedAIWithMihomo(t, output)
+
+	// Verify old snapshot containing a direct-links node rebuilds with udp: true.
+	dir := t.TempDir()
+	store := newSnapshotStore(dir, newSourceManager(dir))
+	plan, key, err := snapshotPlan(defaultConfig(), GenerationRequest{DirectLinks: vlessLink, AI: &AIPolicy{NodeID: vlessID}, Rules: RuleRequest{Preset: "none"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	legacyProxy := map[string]any{
+		"name": "VLESS-Auto-UDP", "type": "vless", "server": "192.0.2.10", "port": 443,
+		"uuid": "11111111-1111-4111-8111-111111111111", "tls": true, "servername": "tls.example.invalid",
+		"flow": "xtls-rprx-vision", "client-fingerprint": "chrome",
+		"reality-opts": map[string]any{"public-key": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", "short-id": "abcd"},
+	}
+	old := ConfigSnapshot{
+		Plan:        plan,
+		YAML:        "proxies: []",
+		Proxies:     []map[string]any{legacyProxy},
+		GeneratedAt: time.Now().UTC(),
+		Preview: GenerationPreview{
+			RulesVersion: bundledRuleVersion + "/old-no-udp",
+			Nodes: []AggregatedNode{{
+				ID: vlessID, Name: "VLESS-Auto-UDP", Type: "vless", RateGroup: "standard",
+				Origins: []NodeOrigin{{SourceID: "direct-links", SourceName: "直接节点", OriginalName: "VLESS-Auto-UDP", Line: 1}},
+			}},
+		},
+	}
+	if err := store.write(key, old); err != nil {
+		t.Fatal(err)
+	}
+	rebuilt, err := store.get(context.Background(), key, plan, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rebuiltProxies, err := parseSubscription([]byte(rebuilt.YAML))
+	if err != nil || len(rebuiltProxies) != 1 || rebuiltProxies[0]["udp"] != true {
+		t.Fatalf("rebuilt snapshot did not enable default UDP: %v, err=%v", rebuiltProxies, err)
 	}
 }

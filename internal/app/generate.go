@@ -170,19 +170,37 @@ func generateConfig(ctx context.Context, manager *SourceManager, config Config, 
 func renderConfig(config Config, request GenerationRequest, nodes []AggregatedNode, preview GenerationPreview, libraries ...fs.FS) ([]byte, GenerationPreview, error) {
 	for index := range nodes {
 		nodes[index].Name = flagNodeName(nodes[index].Name, nodes[index].Origins)
-		if nodes[index].Proxy["type"] == "vless" {
-			if sni, exists := nodes[index].Proxy["sni"]; exists {
-				proxy := make(map[string]any, len(nodes[index].Proxy))
-				for key, value := range nodes[index].Proxy {
-					proxy[key] = value
+		proxy := nodes[index].Proxy
+		copied := false
+		ensureCopied := func() {
+			if !copied {
+				cloned := make(map[string]any, len(proxy))
+				for key, value := range proxy {
+					cloned[key] = value
 				}
+				proxy = cloned
+				copied = true
+			}
+		}
+		if proxy["type"] == "vless" {
+			if sni, exists := proxy["sni"]; exists {
+				ensureCopied()
 				if _, exists := proxy["servername"]; !exists {
 					proxy["servername"] = sni
 				}
 				delete(proxy, "sni")
-				nodes[index].Proxy = proxy
 			}
 		}
+		if hasOriginSource(nodes[index].Origins, "direct-links") {
+			switch proxy["type"] {
+			case "vless", "vmess", "trojan", "ss":
+				if _, exists := proxy["udp"]; !exists {
+					ensureCopied()
+					proxy["udp"] = true
+				}
+			}
+		}
+		nodes[index].Proxy = proxy
 	}
 	customGroups := config.Groups
 	if request.Groups != nil {
@@ -412,6 +430,15 @@ func renderConfig(config Config, request GenerationRequest, nodes []AggregatedNo
 	}
 	preview.Nodes, preview.Groups, preview.RuleCount, preview.SkippedRules = nodes, groups, len(rules.Rules), rules.SkippedRules
 	return output, preview, nil
+}
+
+func hasOriginSource(origins []NodeOrigin, sourceID string) bool {
+	for _, origin := range origins {
+		if origin.SourceID == sourceID {
+			return true
+		}
+	}
+	return false
 }
 
 func validDomain(domain string) bool {
